@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posture Buddy</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "menu-bar", "overlay"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and playful: a kitchen-timer buddy that nags kindly
+   IDEA an Italian deli pasta box: tomato red carton, gold pasta, white window showing the product
+   PICTURE Buddy the rigatoni on a plate inside a countdown ring; he slowly slouches as time runs out, then hops upright
+   COLOUR tomato red field, pasta gold, white plate, deep brown ink, basil green for "done"
+   TYPE Lilita One display + Nunito text
+   LAYOUT laptop: picture left, timer and controls right inside the red band; habits below. phone: title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c0d0b);--ink:light-dark(#2b1407,#fbece0);--soft:light-dark(#6d4a36,#d7b9a6);--red:light-dark(#c8321f,#8e2216);--redd:light-dark(#9e2414,#5e140c);--gold:#f3b63a;--goldd:#c98a1e;--panel:light-dark(#ffffff,#2a1512);--line:light-dark(#ecd9c9,#4a2a22);--basil:light-dark(#2f7d3a,#6cc07a);--plate:light-dark(#ffffff,#f4ece4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--red);color:#fff}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:400 clamp(32px,5vw,50px)/1.05 "Lilita One",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 22px;color:#ffe3d6;max-width:60ch}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.fig{position:relative;min-height:380px;background:var(--redd);border-radius:22px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.card{background:var(--panel);color:var(--ink);border-radius:22px;padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:16px}
+.bubble{position:relative;background:var(--gold);color:#2b1407;border-radius:16px;padding:12px 16px;font-weight:800;font-size:17px;min-height:52px}
+.bubble::before{content:"";position:absolute;left:-10px;top:18px;border:10px solid transparent;border-right-color:var(--gold);border-left:0}
+.time{font:400 clamp(56px,8vw,84px)/1 "Lilita One",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timelbl{color:var(--soft);font-weight:700;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:800 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--goldd)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:translateY(1px)}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--basil);border-color:var(--basil);color:#fff}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1407}
+.alertbox{display:none;flex-direction:column;gap:10px;border:2px dashed var(--gold);border-radius:16px;padding:14px}
+.alerting .alertbox{display:flex}
+.alerting .normalbtns{display:none}
+.lbl{font-weight:800;margin:0 0 8px}
+.mins{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--soft)}
+.mins input{width:5.5em;font:700 16px Nunito,sans-serif;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.toggles{display:grid;gap:8px}
+.tog{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:36px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.note{font-size:14px;color:var(--soft);margin:0}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+h2{font:400 26px/1.1 "Lilita One",system-ui,sans-serif;margin:0 0 10px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dot{width:18px;height:30px;border-radius:7px;border:2px solid var(--goldd);background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.08) 4px 6px)}
+.dot.tall{background:var(--gold) repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.12) 4px 6px)}
+.dot.empty{border-style:dashed;opacity:.45}
+ul.check{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.check li{display:flex;gap:12px;align-items:flex-start}
+ul.check li::before{content:"";flex:none;width:12px;height:22px;margin-top:2px;border-radius:4px;background:var(--gold);box-shadow:inset 3px 0 0 rgba(0,0,0,.12)}
+.hop{transform-box:fill-box;transform-origin:50% 100%}
+.alerting .hop{animation:hop .55s ease-out 3}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-28px) scaleY(1.04)}60%{transform:translateY(0) scaleY(.94)}}
+@media(prefers-reduced-motion:reduce){.alerting .hop{animation:none}}
+.mouth-o,.alerting .mouth-smile{display:none}
+.alerting .mouth-o{display:inline}
+#install{display:none}
+.mini{display:none}
+html.floating,html.floating body{background:transparent;height:100%;overflow:hidden}
+html.floating h1,html.floating .sub,html.floating .card,html.floating .below{display:none}
+html.floating .top{background:transparent;padding:0}
+html.floating .fig{position:fixed;inset:0;min-height:0;border-radius:0;background:transparent;-webkit-app-region:drag;app-region:drag}
+html.floating .fig>svg{height:calc(100% - 46px)}
+html.floating .mini{display:flex;position:absolute;left:0;right:0;bottom:6px;justify-content:center;gap:6px;-webkit-app-region:no-drag;app-region:no-drag}
+.mini span,.mini button{min-height:34px;padding:0 12px;border-radius:999px;border:0;background:rgba(43,20,7,.88);color:#fff;font:800 14px Nunito,sans-serif;display:inline-flex;align-items:center}
+.mini span{font:400 18px "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
+.mini .go{background:var(--basil)}
+.mini .minidone{display:none}
+.alerting .mini .minidone{display:inline-flex}
+@media(max-width:800px){.main,.below{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.bubble::before{left:28px;top:-10px;border:10px solid transparent;border-bottom-color:var(--gold);border-top:0}}
+</style>
+</head>
+<body>
+<section class="band top">
+ <div class="wrap">
+  <h1>Buddy says sit up straight</h1>
+  <p class="sub">A rigatoni on your desk who checks your posture on a timer. He slouches a little more as the minutes pass, then hops up to remind you.</p>
+  <div class="main" id="app">
+   <div class="fig">
+    <svg id="scene" aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
+     <defs>
+      <linearGradient id="pasta" x1="0" x2="1"><stop offset="0" stop-color="#ffd877"/><stop offset=".55" stop-color="#f3b63a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+      <linearGradient id="hole" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5310"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+     </defs>
+     <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+     <circle id="ring" cx="200" cy="200" r="176" fill="none" stroke="#f3b63a" stroke-width="14" stroke-linecap="round" transform="rotate(-90 200 200)"/>
+     <ellipse cx="200" cy="322" rx="118" ry="26" fill="rgba(0,0,0,.22)"/>
+     <ellipse cx="200" cy="316" rx="112" ry="24" fill="var(--plate)"/>
+     <ellipse cx="200" cy="314" rx="80" ry="15" fill="none" stroke="#e3d6ca" stroke-width="3"/>
+     <g id="buddy"><g class="hop">
+      <ellipse cx="200" cy="312" rx="46" ry="7" fill="rgba(0,0,0,.14)"/>
+      <path d="M182 286 L178 310" stroke="#8a5310" stroke-width="7" stroke-linecap="round"/>
+      <path d="M218 286 L222 310" stroke="#8a5310" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="174" cy="311" rx="11" ry="5" fill="#8a5310"/><ellipse cx="226" cy="311" rx="11" ry="5" fill="#8a5310"/>
+      <path id="armL" d="M152 210 Q128 226 122 248" stroke="#8a5310" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path id="armR" d="M248 210 Q272 226 278 248" stroke="#8a5310" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <rect x="150" y="120" width="100" height="170" rx="14" fill="url(#pasta)"/>
+      <ellipse cx="200" cy="290" rx="50" ry="12" fill="#c98a1e"/>
+      <g id="ridges" stroke="rgba(120,70,10,.28)" stroke-width="3"></g>
+      <rect x="158" y="128" width="9" height="150" rx="4" fill="rgba(255,255,255,.35)"/>
+      <ellipse cx="200" cy="120" rx="50" ry="14" fill="#ffd877"/>
+      <ellipse cx="200" cy="121" rx="40" ry="9" fill="url(#hole)"/>
+      <path d="M178 172 q6 -5 12 0" stroke="#2b1407" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M210 172 q6 -5 12 0" stroke="#2b1407" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <circle cx="184" cy="188" r="8" fill="#2b1407"/><circle cx="216" cy="188" r="8" fill="#2b1407"/>
+      <circle cx="187" cy="185" r="2.6" fill="#fff"/><circle cx="219" cy="185" r="2.6" fill="#fff"/>
+      <ellipse cx="170" cy="208" rx="9" ry="5" fill="#ef7a5a" opacity=".55"/><ellipse cx="230" cy="208" rx="9" ry="5" fill="#ef7a5a" opacity=".55"/>
+      <path class="mouth-smile" d="M188 210 q12 12 24 0" stroke="#2b1407" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse class="mouth-o" cx="200" cy="214" rx="9" ry="11" fill="#2b1407"/>
+     </g></g>
+    </svg>
+    <div class="mini"><span id="minitime">20:00</span><button class="go minidone" id="minidone">Done</button><button id="expand" title="Back to the full window">Expand</button></div>
+   </div>
+   <div class="card">
+    <div class="bubble" id="bubble" role="status" aria-live="polite">I'll watch your back. Literally.</div>
+    <div>
+     <div class="time" id="time">20:00</div>
+     <div class="timelbl" id="timelbl">until Buddy checks on you</div>
+    </div>
+    <div class="row normalbtns">
+     <button class="primary" id="toggle">Pause</button>
+     <button id="now">Remind me now</button>
+     <button id="reset">Restart timer</button>
+    </div>
+    <div class="alertbox">
+     <p class="lbl">Fix it, then tell Buddy</p>
+     <div class="row"><button class="go" id="done">I'm sitting tall</button><button id="snooze">Snooze 5 min</button></div>
+    </div>
+    <div>
+     <p class="lbl">Check every</p>
+     <div class="row" id="chips"></div>
+     <label class="mins" style="margin-top:10px">or <input id="custom" type="number" min="1" max="180" step="1" inputmode="numeric"> minutes</label>
+    </div>
+    <div class="toggles">
+     <label class="tog"><input type="checkbox" id="sound"> Play a chime</label>
+     <label class="tog" id="voiceRow" hidden><input type="checkbox" id="voice"> Buddy says it out loud</label>
+     <label class="tog"><input type="checkbox" id="notify"> Desktop notification</label>
+     <p class="note" id="notifyNote" hidden></p>
+    </div>
+    <div class="row"><button id="floatBtn" hidden>Float on screen</button><button id="install">Install as app (menu bar timer)</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap below">
+  <div>
+   <h2>Today</h2>
+   <p id="tally" style="margin:0">No check-ins yet today.</p>
+   <div class="dots" id="dots"></div>
+   <p class="note">Filled pieces are the times you sat up. Resets each day, kept only in this browser.</p>
+  </div>
+  <div>
+   <h2>The 10-second fix</h2>
+   <ul class="check">
+    <li>Feet flat on the floor, knees about level with your hips.</li>
+    <li>Scoot your hips to the back of the chair so the backrest does the work.</li>
+    <li>Shoulders down and back, chin tucked a little, ears over shoulders.</li>
+    <li>Top of the screen at or just below eye level, about an arm's length away.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PRESETS=[15,20,30,45,60];
+const ALERTS=["Sit up straight! Shoulders back, chin in.","Hey, you're curling like a fusilli. Straighten up.","Be a rigatoni, not a macaroni. Back tall!","Feet flat, hips back, spine tall. Grazie.","Shoulders down from your ears. There you go.","Screen check: eyes level, back straight."];
+const IDLE=["I'll watch your back. Literally.","Ridges straight, spine straight.","Working hard? I'm keeping count.","I'm getting a bit floppy over here. You?"];
+let set=Object.assign({mins:20,sound:true,voice:false,notify:false},store.get("buddy-set",{}));
+const today=new Date().toDateString();
+let stats=store.get("buddy-stats",null);
+if(!stats||stats.d!==today)stats={d:today,checks:0,tall:0};
+let state="running",span=set.mins*60000,endAt=Date.now()+span,left=span;
+let tts=null,desk=null,ac=null,flash=null,lastTray="";
+const C=2*Math.PI*176;
+const ring=$("ring");ring.setAttribute("stroke-dasharray",C.toFixed(1));
+$("ridges").innerHTML=[0,1,2,3,4,5].map(i=>{const x=172+i*12;return `<line x1="${x}" y1="136" x2="${x}" y2="282"/>`}).join("");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const say=t=>{$("bubble").textContent=t};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const save=()=>{store.set("buddy-set",set);store.set("buddy-stats",stats)};
+function chips(){
+ $("chips").innerHTML=PRESETS.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===set.mins}">${m} min</button>`).join("");
+ $("custom").value=PRESETS.includes(set.mins)?"":set.mins;
+}
+function tallyRender(){
+ const n=stats.checks,t=stats.tall,slots=Math.max(8,n);
+ $("dots").innerHTML=Array.from({length:slots},(_,i)=>`<span class="dot ${i<t?"tall":i<n?"":"empty"}"></span>`).join("");
+ $("tally").textContent=n?`${n} check-in${n>1?"s":""} today, and you sat up ${t} time${t===1?"":"s"}.`:"No check-ins yet today.";
+}
+function render(){
+ if(state==="running")left=Math.max(0,endAt-Date.now());
+ const frac=state==="alert"?0:left/span;
+ ring.setAttribute("stroke-dashoffset",(C*(1-frac)).toFixed(1));
+ const p=state==="alert"?0:1-frac;
+ $("buddy").setAttribute("transform",`rotate(${(p*15).toFixed(2)} 200 312) translate(0 ${(p*8).toFixed(2)})`);
+ $("armL").setAttribute("d",state==="alert"?"M152 200 Q128 170 120 140":`M152 210 Q128 226 ${122+p*6} ${248+p*14}`);
+ $("armR").setAttribute("d",state==="alert"?"M248 200 Q272 170 280 140":`M248 210 Q272 226 ${278-p*6} ${248+p*14}`);
+ $("time").textContent=$("minitime").textContent=state==="alert"?"0:00":fmt(left);
+ $("timelbl").textContent=state==="alert"?"Posture check!":state==="paused"?"Paused":"until Buddy checks on you";
+ $("toggle").textContent=state==="paused"?"Resume":"Pause";
+ $("app").classList.toggle("alerting",state==="alert");
+ tray();
+}
+function restart(ms){span=ms||set.mins*60000;endAt=Date.now()+span;left=span;state="running";stopFlash();render()}
+function stopFlash(){if(flash){clearInterval(flash);flash=null}document.title="Posture Buddy";if(desk?.app)desk.app.dock.setBadge("").catch(()=>{})}
+function fire(){
+ state="alert";stats.checks++;save();tallyRender();
+ const line=pick(ALERTS);say(line);chime();
+ if(set.voice&&tts)tts.speak(line,{voice:"rounded"}).catch(()=>{});
+ notify(line);
+ if(desk&&floatMode)desk.window.show().catch(()=>{});
+ let on=false;stopFlash();flash=setInterval(()=>{on=!on;document.title=on?"Sit up straight!":"Posture Buddy"},1000);
+ if(desk?.app)desk.app.dock.setBadge("!").catch(()=>{});
+ render();
+}
+function chime(){
+ if(!set.sound)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  [[659,0],[880,.18],[1047,.36]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.55)});
+ }catch(e){}
+}
+function notify(text){
+ if(desk?.notification){desk.notification.show({body:"Buddy: "+text}).catch(()=>{});return}
+ if(!set.notify||!("Notification" in window))return;
+ try{if(Notification.permission==="granted")new Notification("Buddy",{body:text})}catch(e){}
+}
+async function tray(){
+ if(!desk?.tray||!desk.trayOK)return;
+ const title=state==="alert"?"Sit up!":state==="paused"?"Paused":Math.ceil(left/60000)+"m";
+ if(title===lastTray)return;lastTray=title;
+ desk.tray.set({icon:trayIcon(),title,toolTip:"Buddy posture timer",menu:[
+  {label:state==="paused"?"Resume":"Pause",click:()=>$("toggle").click()},
+  {label:"Remind me now",click:fire},
+  {label:"I'm sitting tall",enabled:state==="alert",click:()=>$("done").click()},
+  {type:"separator"},{label:"Show Buddy",click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{});
+}
+function trayIcon(){const c=document.createElement("canvas");c.width=c.height=36;const x=c.getContext("2d");x.fillStyle="#000";x.beginPath();x.roundRect(10,4,16,28,4);x.fill();x.globalCompositeOperation="destination-out";x.beginPath();x.ellipse(18,7,5,2.2,0,0,7);x.fill();[14,18,22].forEach(v=>x.fillRect(v,11,1.4,18));return c.toDataURL("image/png")}
+function dockIcon(){
+ const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+ x.fillStyle="#c8321f";x.beginPath();x.roundRect(0,0,256,256,56);x.fill();
+ const g=x.createLinearGradient(78,0,178,0);g.addColorStop(0,"#ffd877");g.addColorStop(.55,"#f3b63a");g.addColorStop(1,"#c98a1e");
+ x.fillStyle=g;x.beginPath();x.roundRect(78,52,100,160,16);x.fill();
+ x.strokeStyle="rgba(120,70,10,.3)";x.lineWidth=4;for(let i=0;i<6;i++){x.beginPath();x.moveTo(98+i*12,70);x.lineTo(98+i*12,204);x.stroke()}
+ x.fillStyle="#ffd877";x.beginPath();x.ellipse(128,54,50,14,0,0,7);x.fill();x.fillStyle="#8a5310";x.beginPath();x.ellipse(128,55,40,9,0,0,7);x.fill();
+ x.fillStyle="#2b1407";[112,144].forEach(v=>{x.beginPath();x.arc(v,118,9,0,7);x.fill()});
+ x.strokeStyle="#2b1407";x.lineWidth=5;x.lineCap="round";x.beginPath();x.arc(128,138,13,.2*Math.PI,.8*Math.PI);x.stroke();
+ return c.toDataURL("image/png");
+}
+$("toggle").onclick=()=>{if(state==="running"){left=Math.max(0,endAt-Date.now());state="paused";say("Taking a break. Stretch your legs while you're up.")}else if(state==="paused"){endAt=Date.now()+left;state="running";say(pick(IDLE))}render()};
+$("now").onclick=fire;
+$("minidone").onclick=()=>$("done").click();
+const FLOAT={frame:false,transparent:true,alwaysOnTop:true,hasShadow:false,resizable:false,dragHeight:0,width:230,height:300};
+const NORMAL={width:980,height:780};
+let floatMode=store.get("buddy-float",false);
+const winNote=t=>{const n=$("notifyNote");n.textContent=t;n.hidden=false};
+async function switchMode(f){
+ floatMode=f;store.set("buddy-float",f);
+ try{const r=await desk.window.setOptions(f?FLOAT:NORMAL);if(r.applied==="next_open")winNote("Quit Posture Buddy and open it again to switch.")}
+ catch(e){floatMode=false;store.set("buddy-float",false);document.documentElement.classList.remove("floating");winNote("Floating needs the overlay permission. Allow it in the app's Permissions and try again.")}
+}
+async function applyWin(){
+ const want=floatMode?FLOAT:NORMAL;
+ try{
+  const a=(await desk.window.getOptions()).applied||{};
+  if(!["frame","transparent","alwaysOnTop"].every(k=>!!(a[k]??(k==="frame"))===!!(want[k]??(k==="frame")))){
+   let n=0;try{n=+sessionStorage.getItem("buddy-win")||0;sessionStorage.setItem("buddy-win",n+1)}catch(e){}
+   if(n<2)await desk.window.setOptions(want);
+   return;
+  }
+  try{sessionStorage.removeItem("buddy-win")}catch(e){}
+  if(floatMode){desk.window.place({anchor:"bottom_right",margin:24,width:230,height:300}).catch(()=>{});desk.window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true}).catch(()=>{})}
+ }catch(e){if(floatMode){floatMode=false;store.set("buddy-float",false);document.documentElement.classList.remove("floating")}}
+}
+$("floatBtn").onclick=()=>switchMode(true);
+$("expand").onclick=()=>switchMode(false);
+$("reset").onclick=()=>{restart();say(`Fresh start. Next check in ${set.mins} minutes.`)};
+$("done").onclick=()=>{stats.tall++;save();tallyRender();restart();say(`Bellissimo. See you in ${set.mins} minutes.`)};
+$("snooze").onclick=()=>{restart(5*60000);say("Five minutes. I'm counting.")};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;set.mins=+b.dataset.m;save();chips();restart();say(`Got it, every ${set.mins} minutes.`)};
+$("custom").onchange=e=>{const m=Math.round(+e.target.value);if(m>=1&&m<=180){set.mins=m;save();chips();restart();say(`Got it, every ${m} minutes.`)}};
+$("sound").checked=set.sound;$("sound").onchange=e=>{set.sound=e.target.checked;save();if(set.sound)chime()};
+$("voice").checked=set.voice;$("voice").onchange=e=>{set.voice=e.target.checked;save();if(set.voice&&tts)tts.speak("Ciao! I'll tell you when to sit up.",{voice:"rounded"}).catch(()=>{})};
+$("notify").checked=set.notify;
+$("notify").onchange=async e=>{
+ set.notify=e.target.checked;save();const note=$("notifyNote");note.hidden=true;
+ if(!set.notify)return;
+ if(desk?.permissions){const r=await desk.permissions.request(["notifications"]).catch(()=>null);if(r?.notifications!=="granted"){note.textContent="Notifications are off for this app. Turn them on in the app's Permissions.";note.hidden=false}return}
+ let ok=false;try{ok=("Notification" in window)&&(await Notification.requestPermission())==="granted"}catch(err){}
+ if(!ok){note.textContent="This browser view can't show notifications. Install Buddy as an app for desktop alerts and a menu bar timer.";note.hidden=false}
+};
+document.addEventListener("pointerdown",()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+document.addEventListener("visibilitychange",render);
+chips();tallyRender();render();
+setInterval(()=>{if(state==="running"){render();if(left<=0)fire()}},500);
+(async()=>{
+ if(!window.claude?.use)return;
+ try{tts=await claude.use("tts");if(tts)$("voiceRow").hidden=false}catch(e){}
+ try{
+  const d=await claude.use("desktop");
+  if(d?.notification){
+   desk=d;d.app.dock.setIcon(dockIcon()).catch(()=>{});
+   $("floatBtn").hidden=false;
+   if(floatMode)document.documentElement.classList.add("floating");
+   applyWin();
+   const st=await d.permissions.state().catch(()=>({}));
+   if(st["menu-bar"]==="granted"){desk.trayOK=true;tray()}
+   else if(st["menu-bar"]==="prompt"){const b=$("install");b.textContent="Show timer in menu bar";b.style.display="inline-flex";b.onclick=async()=>{const r=await d.permissions.request(["menu-bar","notifications"]).catch(()=>null);if(r?.["menu-bar"]==="granted"){desk.trayOK=true;lastTray="";tray();b.style.display="none"}}}
+  }else if(d?.install&&(await d.install.state())==="available"){
+   const b=$("install");b.style.display="inline-flex";b.onclick=()=>d.install.request().catch(()=>{});
+  }
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
