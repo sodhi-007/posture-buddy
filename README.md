@@ -2,8 +2,6 @@
 
 A small rigatoni named Buddy who reminds you to sit up straight. He stands in a countdown ring and slouches a little more as the minutes pass. When the timer runs out, he hops up and tells you to fix your posture.
 
-**Live demo:** https://sodhi-007.github.io/posture-buddy/
-
 ## Features
 
 - Reminders every 15, 20, 30, 45 or 60 minutes, or any custom interval from 1 to 180 minutes
