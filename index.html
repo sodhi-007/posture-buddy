@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Posture Buddy</title>
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "menu-bar", "overlay"]}</script>
+<title>Teabing</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["menu-bar", "overlay"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday and playful: a kitchen-timer buddy that nags kindly
+/* VOICE everyday and playful: a desk buddy that nags kindly, silently
    IDEA an Italian deli pasta box: tomato red carton, gold pasta, white window showing the product
-   PICTURE Buddy the rigatoni on a plate inside a countdown ring; he slowly slouches as time runs out, then hops upright
-   COLOUR tomato red field, pasta gold, white plate, deep brown ink, basil green for "done"
-   TYPE Lilita One display + Nunito text
-   LAYOUT laptop: picture left, timer and controls right inside the red band; habits below. phone: title, picture, controls */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c0d0b);--ink:light-dark(#2b1407,#fbece0);--soft:light-dark(#6d4a36,#d7b9a6);--red:light-dark(#c8321f,#8e2216);--redd:light-dark(#9e2414,#5e140c);--gold:#f3b63a;--goldd:#c98a1e;--panel:light-dark(#ffffff,#2a1512);--line:light-dark(#ecd9c9,#4a2a22);--basil:light-dark(#2f7d3a,#6cc07a);--plate:light-dark(#ffffff,#f4ece4)}
+   PICTURE a rigatoni cast. Each one has a sheet: palette, moving poses, faces.
+           Floating on screen it is only the rigatoni; on the alarm a message-box thought bubble and a 15 second stretch.
+   COLOUR tomato red field, pasta gold, white plate, deep brown ink
+   TYPE Lilita One display + Nunito text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c0d0b);--ink:light-dark(#2b1407,#fbece0);--soft:light-dark(#6d4a36,#d7b9a6);--red:light-dark(#c8321f,#8e2216);--redd:light-dark(#9e2414,#5e140c);--gold:#f3b63a;--goldd:#c98a1e;--panel:light-dark(#ffffff,#2a1512);--tint:light-dark(#fbf3ea,#24120f);--line:light-dark(#ecd9c9,#4a2a22);--basil:light-dark(#2f7d3a,#6cc07a);--plate:light-dark(#ffffff,#f4ece4);--card:#f6efe8}
+.av,.stage,.pose,.fc{color:#2b1407}
+.av{background:#fffaf4 !important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -38,17 +40,12 @@ button:hover{border-color:var(--goldd)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:active{transform:translateY(1px)}
 .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.go{background:var(--basil);border-color:var(--basil);color:#fff}
 .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1407}
-.alertbox{display:none;flex-direction:column;gap:10px;border:2px dashed var(--gold);border-radius:16px;padding:14px}
-.alerting .alertbox{display:flex}
-.alerting .normalbtns{display:none}
 .lbl{font-weight:800;margin:0 0 8px}
+.kick{font:800 12px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0 0 8px}
 .mins{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--soft)}
-.mins input{width:5.5em;font:700 16px Nunito,sans-serif;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
-.toggles{display:grid;gap:8px}
-.tog{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:36px}
-.tog input{width:20px;height:20px;accent-color:var(--red)}
+.mins input,.namein{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.mins input{width:5.5em}
 .note{font-size:14px;color:var(--soft);margin:0}
 .below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
 h2{font:400 26px/1.1 "Lilita One",system-ui,sans-serif;margin:0 0 10px}
@@ -59,96 +56,265 @@ h2{font:400 26px/1.1 "Lilita One",system-ui,sans-serif;margin:0 0 10px}
 ul.check{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 ul.check li{display:flex;gap:12px;align-items:flex-start}
 ul.check li::before{content:"";flex:none;width:12px;height:22px;margin-top:2px;border-radius:4px;background:var(--gold);box-shadow:inset 3px 0 0 rgba(0,0,0,.12)}
-.hop{transform-box:fill-box;transform-origin:50% 100%}
-.alerting .hop{animation:hop .55s ease-out 3}
-@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-28px) scaleY(1.04)}60%{transform:translateY(0) scaleY(.94)}}
-@media(prefers-reduced-motion:reduce){.alerting .hop{animation:none}}
-.mouth-o,.alerting .mouth-smile{display:none}
-.alerting .mouth-o{display:inline}
 #install{display:none}
-.mini{display:none}
-html.floating,html.floating body{background:transparent;height:100%;overflow:hidden}
-html.floating h1,html.floating .sub,html.floating .card,html.floating .below{display:none}
-html.floating .top{background:transparent;padding:0}
-html.floating .fig{position:fixed;inset:0;min-height:0;border-radius:0;background:transparent;-webkit-app-region:drag;app-region:drag}
-html.floating .fig>svg{height:calc(100% - 46px)}
-html.floating .mini{display:flex;position:absolute;left:0;right:0;bottom:6px;justify-content:center;gap:6px;-webkit-app-region:no-drag;app-region:no-drag}
-.mini span,.mini button{min-height:34px;padding:0 12px;border-radius:999px;border:0;background:rgba(43,20,7,.88);color:#fff;font:800 14px Nunito,sans-serif;display:inline-flex;align-items:center}
-.mini span{font:400 18px "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
-.mini .go{background:var(--basil)}
-.mini .minidone{display:none}
-.alerting .mini .minidone{display:inline-flex}
-@media(max-width:800px){.main,.below{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.bubble::before{left:28px;top:-10px;border:10px solid transparent;border-bottom-color:var(--gold);border-top:0}}
+
+/* Cast + character sheet */
+.cast{background:var(--tint)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:14px 0 24px}
+.av{display:flex;flex-direction:column;align-items:center;gap:0;height:auto;padding:8px 6px;border-radius:18px;background:var(--panel);font-size:14px;line-height:1.2}
+.av svg{width:72px;height:90px}
+.av small{font-weight:700;color:var(--soft);font-size:12px}
+.av[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.sheet{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(16px,3vw,32px);background:var(--panel);border-radius:24px;padding:clamp(14px,2.4vw,24px);align-items:start}
+.stage{background:var(--card);border-radius:20px;aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;position:sticky;top:16px;margin:0}
+.stage svg{width:72%;height:auto}
+.stage figcaption{font:800 13px Nunito,sans-serif;background:#fff;border-radius:999px;padding:3px 12px;margin-top:4px}
+.ctrls{display:grid;gap:18px}
+.cname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.cname input{font:400 34px/1.1 "Lilita One",sans-serif;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:0;min-height:0;width:9ch;flex:1 1 9ch;max-width:14ch;background:transparent;color:var(--ink)}
+.cname span{color:var(--soft);font-weight:700}
+.desc{margin:4px 0 0;color:var(--soft);font-size:15px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.poses,.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pose,.fc{display:flex;flex-direction:column;align-items:center;height:auto;padding:6px 4px 6px;border-radius:14px;background:var(--card);border-width:2px;font-size:12px;line-height:1.2}
+.pose svg{width:56px;height:70px}
+.fc svg{width:54px;height:54px;border-radius:50%;background:var(--panel)}
+.pose[aria-pressed=true],.fc[aria-pressed=true]{border-color:var(--red)}
+.pose small{color:var(--soft);font-weight:700;font-size:10px}
+
+/* ---------- Rigatoni drawing + motion ---------- */
+.hop,.sway,.sbody{transform-box:view-box;transform-origin:200px 290px}
+.face,.sface{transform-box:view-box;transform-origin:200px 196px}
+.al,.ar,.sarm,.sl1,.sl2{transform-box:fill-box;transform-origin:50% 0}
+.side,.cue,.mlines{display:none}
+.anim[data-motion=chin] .front,.anim[data-motion=walk] .front{display:none}
+.anim[data-motion=chin] .side,.anim[data-motion=walk] .side{display:inline}
+.anim[data-motion=chin] .cue,.anim[data-motion=walk] .mlines{display:inline}
+.eyes,.seye{transform-box:fill-box;transform-origin:50% 50%}
+.anim .eyes,.anim .seye{animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.1)}}
+
+/* Chin tuck (side view): head slides straight back, arrow shows the way */
+.anim[data-motion=chin] .sface{animation:tuck 4s ease-in-out infinite}
+.anim[data-motion=chin] .cue{animation:cue 4s ease-in-out infinite}
+@keyframes tuck{0%,15%,85%,100%{transform:translate(0,0)}35%,65%{transform:translate(-10px,3px)}}
+@keyframes cue{0%,15%,85%,100%{opacity:0;transform:translateX(0)}30%,65%{opacity:1;transform:translateX(-8px)}}
+/* Walkaround (side view) */
+.anim[data-motion=walk] .sl1{animation:legA .8s ease-in-out infinite}
+.anim[data-motion=walk] .sl2{animation:legB .8s ease-in-out infinite}
+.anim[data-motion=walk] .sarm{animation:legB .8s ease-in-out infinite}
+.anim[data-motion=walk] .sbody{animation:wbob .4s ease-in-out infinite}
+.anim[data-motion=walk] .mlines{animation:flick .4s steps(2) infinite}
+@keyframes legA{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+@keyframes legB{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+@keyframes wbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes flick{0%{opacity:.9}100%{opacity:.35}}
+/* Back stretch: hands behind head, elbows open, arch and look up */
+.anim[data-motion=back] .sway{animation:arch 4.5s ease-in-out infinite}
+.anim[data-motion=back] .face{animation:lookup 4.5s ease-in-out infinite}
+.anim[data-motion=back] .al{animation:backL 4.5s ease-in-out infinite}
+.anim[data-motion=back] .ar{animation:backR 4.5s ease-in-out infinite}
+@keyframes arch{0%,15%,85%,100%{transform:translateY(0) scaleY(1)}35%,65%{transform:translateY(-5px) scaleY(1.05)}}
+@keyframes lookup{0%,15%,85%,100%{transform:translateY(0)}35%,65%{transform:translateY(-14px)}}
+@keyframes backL{0%,15%,85%,100%{d:path("M154 196 L124 168 L166 128")}35%,65%{d:path("M154 188 L106 148 L164 112")}}
+@keyframes backR{0%,15%,85%,100%{d:path("M246 196 L276 168 L234 128")}35%,65%{d:path("M246 188 L294 148 L236 112")}}
+/* Arm stretch: reach both arms high */
+.anim[data-motion=arm] .sway{animation:pump 2.6s ease-in-out infinite}
+.anim[data-motion=arm] .al{animation:reachL 2.6s ease-in-out infinite}
+.anim[data-motion=arm] .ar{animation:reachR 2.6s ease-in-out infinite}
+@keyframes pump{0%,100%{transform:translateY(0) scaleY(1)}45%,60%{transform:translateY(-6px) scaleY(1.06)}}
+@keyframes reachL{0%,100%{d:path("M154 196 L112 196 L110 136")}45%,60%{d:path("M154 184 L138 118 L160 58")}}
+@keyframes reachR{0%,100%{d:path("M246 196 L288 196 L290 136")}45%,60%{d:path("M246 184 L262 118 L240 58")}}
+/* Wave */
+.anim[data-motion=wave] .ar{animation:wave .9s ease-in-out infinite}
+.anim[data-motion=wave] .face{animation:tiltR 1.8s ease-in-out infinite}
+@keyframes wave{0%,100%{d:path("M246 200 L282 176 L282 130")}50%{d:path("M246 200 L282 176 L308 140")}}
+@keyframes tiltR{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+/* Stir the pot */
+.anim[data-motion=stir] .ar{animation:stir 1.4s linear infinite}
+.anim[data-motion=stir] .face{animation:nodsm 1.4s ease-in-out infinite}
+@keyframes stir{0%,100%{d:path("M246 214 L240 242 L212 250")}33%{d:path("M246 214 L250 248 L226 264")}66%{d:path("M246 214 L234 246 L200 260")}}
+@keyframes nodsm{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+/* Chef's kiss */
+.anim[data-motion=kiss] .ar{animation:kiss 2.2s ease-in-out infinite}
+.anim[data-motion=kiss] .face{animation:kface 2.2s ease-in-out infinite}
+@keyframes kiss{0%,30%{d:path("M246 206 L230 228 L210 214")}55%,100%{d:path("M246 200 L282 184 L308 158")}}
+@keyframes kface{0%,30%,100%{transform:scale(1)}45%{transform:scale(1.06)}}
+/* Finger guns */
+.anim[data-motion=guns] .al{animation:gunL 1.6s ease-out infinite}
+.anim[data-motion=guns] .ar{animation:gunR 1.6s ease-out infinite}
+.anim[data-motion=guns] .face{animation:tiltR 1.6s ease-in-out infinite}
+@keyframes gunL{0%,30%,100%{d:path("M154 206 L124 214 L98 208")}10%{d:path("M154 206 L124 210 L100 194")}}
+@keyframes gunR{0%,30%,100%{d:path("M246 206 L276 214 L302 208")}10%{d:path("M246 206 L276 210 L300 194")}}
+/* Cool lean */
+.anim[data-motion=lean] .sway{animation:lean 3s ease-in-out infinite}
+.anim[data-motion=lean] .al{d:path("M154 210 L178 236 L224 230")}
+.anim[data-motion=lean] .ar{d:path("M246 210 L222 240 L176 234")}
+@keyframes lean{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-10deg)}}
+/* Take a bow */
+.anim[data-motion=bow] .sway{animation:bow 3s ease-in-out infinite}
+.anim[data-motion=bow] .face{animation:bowface 3s ease-in-out infinite}
+.anim[data-motion=bow] .ar{animation:bowR 3s ease-in-out infinite}
+.anim[data-motion=bow] .al{animation:bowL 3s ease-in-out infinite}
+@keyframes bow{0%,15%,85%,100%{transform:translateY(0) scaleY(1)}35%,65%{transform:translateY(8px) scaleY(.92)}}
+@keyframes bowface{0%,15%,85%,100%{transform:translateY(0)}35%,65%{transform:translateY(12px)}}
+@keyframes bowR{0%,15%,85%,100%{d:path("M246 206 L268 228 L276 252")}35%,65%{d:path("M246 206 L226 230 L204 234")}}
+@keyframes bowL{0%,15%,85%,100%{d:path("M154 206 L132 228 L124 252")}35%,65%{d:path("M154 206 L118 218 L100 238")}}
+/* Jazz hands */
+.anim[data-motion=jazz] .al{animation:jazzL .3s linear infinite alternate}
+.anim[data-motion=jazz] .ar{animation:jazzR .3s linear infinite alternate}
+.anim[data-motion=jazz] .sway{animation:nodsm .6s ease-in-out infinite}
+@keyframes jazzL{from{d:path("M154 200 L120 176 L102 146")}to{d:path("M154 200 L118 174 L96 142")}}
+@keyframes jazzR{from{d:path("M246 200 L280 176 L298 146")}to{d:path("M246 200 L282 174 L304 142")}}
+/* Head bob */
+.anim[data-motion=bob] .sway{animation:hbob .6s ease-in-out infinite}
+.anim[data-motion=bob] .face{animation:hbob .6s ease-in-out infinite}
+@keyframes hbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* Scratch */
+.anim[data-motion=scratch] .ar{animation:scr .5s ease-in-out infinite alternate}
+.anim[data-motion=scratch] .al{d:path("M154 196 L132 172 L146 150")}
+.anim[data-motion=scratch] .sway{animation:hbob 1s ease-in-out infinite}
+@keyframes scr{from{d:path("M246 212 L236 238 L206 238")}to{d:path("M246 212 L244 242 L226 248")}}
+/* Shrug */
+.anim[data-motion=shrug] .sway{animation:shrugb 2s ease-in-out infinite}
+.anim[data-motion=shrug] .face{animation:shrugf 2s ease-in-out infinite}
+.anim[data-motion=shrug] .al{animation:shrL 2s ease-in-out infinite}
+.anim[data-motion=shrug] .ar{animation:shrR 2s ease-in-out infinite}
+@keyframes shrugb{0%,20%,80%,100%{transform:translateY(0)}40%,60%{transform:translateY(-6px)}}
+@keyframes shrugf{0%,20%,80%,100%{transform:rotate(0)}40%,60%{transform:rotate(-6deg)}}
+@keyframes shrL{0%,20%,80%,100%{d:path("M154 206 L132 228 L124 252")}40%,60%{d:path("M154 204 L130 212 L116 190")}}
+@keyframes shrR{0%,20%,80%,100%{d:path("M246 206 L268 228 L276 252")}40%,60%{d:path("M246 204 L270 212 L284 190")}}
+/* Paint */
+.anim[data-motion=paint] .ar{animation:paint 1.6s ease-in-out infinite}
+.anim[data-motion=paint] .sway{animation:tiltR 3.2s ease-in-out infinite}
+@keyframes paint{0%,100%{d:path("M246 206 L282 196 L304 166")}50%{d:path("M246 206 L284 212 L308 196")}}
+/* Royal wave */
+.anim[data-motion=royal] .ar{animation:royal 1.4s ease-in-out infinite}
+.anim[data-motion=royal] .face{animation:tiltR 2.8s ease-in-out infinite}
+@keyframes royal{0%,100%{d:path("M246 202 L274 182 L276 146")}50%{d:path("M246 202 L274 182 L286 148")}}
+/* Twirl */
+.anim[data-motion=twirl] .hop{transform-origin:200px 300px;animation:twirl 2.4s ease-in-out infinite}
+.anim[data-motion=twirl] .al{d:path("M154 198 L126 170 L132 130")}
+.anim[data-motion=twirl] .ar{d:path("M246 198 L274 170 L268 130")}
+@keyframes twirl{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.06)}50%{transform:scaleX(-1)}75%{transform:scaleX(.06)}}
+@media(prefers-reduced-motion:reduce){.anim *{animation:none!important}}
+
+/* Thought bubble that looks like a message box */
+.think{display:none;position:absolute;right:16px;top:16px;width:150px;background:#fff;color:#2b1407;border-radius:12px;padding:6px 9px 7px;box-shadow:0 4px 12px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.06);z-index:2;transform-origin:60% 100%;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.stretching .think{display:block}
+.think p{margin:0}
+.think .t{font:400 14px/1.1 "Lilita One",sans-serif;color:#c8321f;text-decoration:underline wavy #f3b63a 1.5px;text-underline-offset:3px;margin:0 14px 4px 0}
+.think .m{font:700 10.5px/1.25 Nunito,sans-serif;color:#2b1407}
+.think .m b{color:#c8321f}
+.think .tm{display:flex;align-items:center;gap:5px;margin-top:4px}
+.think .bar{flex:1;height:4px;border-radius:9px;background:#f1e4d8;overflow:hidden}
+.think .bar span{display:block;height:100%;width:100%;background:#c8321f;border-radius:9px;transform-origin:0 50%}
+.think .secs{font:400 11px "Lilita One",sans-serif;font-variant-numeric:tabular-nums;color:#2b1407;min-width:2.4em;text-align:right}
+.think .x{position:absolute;top:3px;right:3px;width:15px;height:15px;min-height:0;padding:0;border:0;border-radius:50%;font-size:8px;color:#6d4a36;background:transparent}
+.think .x:hover{background:#f1e4d8}
+.think i{position:absolute;background:#fff;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.think .d1{width:9px;height:9px;right:40px;bottom:-11px}
+.think .d2{width:5px;height:5px;right:47px;bottom:-19px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#expand{display:none}
+
+/* Floating widget: only the rigatoni (bubble when it's stretch time) */
+html.floating,html.floating body{background:transparent !important;height:100%;overflow:hidden}
+html.floating{color-scheme:normal !important}
+html.floating .top,html.floating .wrap,html.floating .main,html.floating .fig,html.floating svg{background:transparent !important}
+html.floating h1,html.floating .sub,html.floating .card,html.floating .below,html.floating .cast,html.floating .deco,html.floating .floorshadow{display:none}
+html.floating .band{padding:0}
+html.floating .fig{position:fixed;inset:0;min-height:0;border-radius:0;cursor:grab;-webkit-app-region:no-drag;app-region:no-drag;touch-action:none;user-select:none}
+html.floating .fig:active{cursor:grabbing}
+html.floating .fig>svg{inset:auto 0 0 auto;width:85px;height:98px}
+.ftime{display:none}
+/* Small countdown that floats at Teabing's top right */
+html.floating .ftime{display:block;position:fixed;bottom:80px;right:1px;padding:1px 5px;border-radius:999px;background:rgba(43,20,7,.86);color:#fff;font:400 11px/1.25 "Lilita One",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+html.floating .ftime.paused{background:rgba(110,110,120,.9)}
+html.floating .stretching .ftime{display:none}
+html.floating #expand{display:inline-flex;position:fixed;bottom:80px;right:66px;width:16px;min-height:16px;height:16px;padding:0;align-items:center;justify-content:center;font-size:10px;border:0;border-radius:50%;background:rgba(43,20,7,.88);color:#fff;opacity:.35}
+html.floating #expand:hover,html.floating #expand:focus-visible{opacity:1}
+html.floating .stretching #expand{display:none}
+html.floating .think{left:4px;top:3px;right:3px;width:auto}
+@media(max-width:800px){.main,.below,.sheet{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.stage{position:static;max-width:320px}.bubble::before{left:28px;top:-10px;border:10px solid transparent;border-bottom-color:var(--gold);border-top:0}}
 </style>
 </head>
 <body>
 <section class="band top">
  <div class="wrap">
-  <h1>Buddy says sit up straight</h1>
-  <p class="sub">A rigatoni on your desk who checks your posture on a timer. He slouches a little more as the minutes pass, then hops up to remind you.</p>
-  <div class="main" id="app">
+  <h1><span class="nm">Teabing</span> says sit up straight</h1>
+  <p class="sub">A rigatoni on your desk who keeps an eye on your posture. When the timer runs out he pops up a note and does a 10-second stretch with you, then the timer starts over.</p>
+  <div class="main" id="app" data-motion="arm">
    <div class="fig">
     <svg id="scene" aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
-     <defs>
-      <linearGradient id="pasta" x1="0" x2="1"><stop offset="0" stop-color="#ffd877"/><stop offset=".55" stop-color="#f3b63a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
-      <linearGradient id="hole" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5310"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
-     </defs>
-     <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
-     <circle id="ring" cx="200" cy="200" r="176" fill="none" stroke="#f3b63a" stroke-width="14" stroke-linecap="round" transform="rotate(-90 200 200)"/>
-     <ellipse cx="200" cy="322" rx="118" ry="26" fill="rgba(0,0,0,.22)"/>
-     <ellipse cx="200" cy="316" rx="112" ry="24" fill="var(--plate)"/>
-     <ellipse cx="200" cy="314" rx="80" ry="15" fill="none" stroke="#e3d6ca" stroke-width="3"/>
-     <g id="buddy"><g class="hop">
-      <ellipse cx="200" cy="312" rx="46" ry="7" fill="rgba(0,0,0,.14)"/>
-      <path d="M182 286 L178 310" stroke="#8a5310" stroke-width="7" stroke-linecap="round"/>
-      <path d="M218 286 L222 310" stroke="#8a5310" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="174" cy="311" rx="11" ry="5" fill="#8a5310"/><ellipse cx="226" cy="311" rx="11" ry="5" fill="#8a5310"/>
-      <path id="armL" d="M152 210 Q128 226 122 248" stroke="#8a5310" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path id="armR" d="M248 210 Q272 226 278 248" stroke="#8a5310" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <rect x="150" y="120" width="100" height="170" rx="14" fill="url(#pasta)"/>
-      <ellipse cx="200" cy="290" rx="50" ry="12" fill="#c98a1e"/>
-      <g id="ridges" stroke="rgba(120,70,10,.28)" stroke-width="3"></g>
-      <rect x="158" y="128" width="9" height="150" rx="4" fill="rgba(255,255,255,.35)"/>
-      <ellipse cx="200" cy="120" rx="50" ry="14" fill="#ffd877"/>
-      <ellipse cx="200" cy="121" rx="40" ry="9" fill="url(#hole)"/>
-      <path d="M178 172 q6 -5 12 0" stroke="#2b1407" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M210 172 q6 -5 12 0" stroke="#2b1407" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <circle cx="184" cy="188" r="8" fill="#2b1407"/><circle cx="216" cy="188" r="8" fill="#2b1407"/>
-      <circle cx="187" cy="185" r="2.6" fill="#fff"/><circle cx="219" cy="185" r="2.6" fill="#fff"/>
-      <ellipse cx="170" cy="208" rx="9" ry="5" fill="#ef7a5a" opacity=".55"/><ellipse cx="230" cy="208" rx="9" ry="5" fill="#ef7a5a" opacity=".55"/>
-      <path class="mouth-smile" d="M188 210 q12 12 24 0" stroke="#2b1407" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <ellipse class="mouth-o" cx="200" cy="214" rx="9" ry="11" fill="#2b1407"/>
-     </g></g>
+     <g class="deco">
+      <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+      <circle id="ring" cx="200" cy="200" r="176" fill="none" stroke="#f3b63a" stroke-width="14" stroke-linecap="round" transform="rotate(-90 200 200)"/>
+      <ellipse cx="200" cy="322" rx="118" ry="26" fill="rgba(0,0,0,.22)"/>
+      <ellipse cx="200" cy="316" rx="112" ry="24" fill="var(--plate)"/>
+      <ellipse cx="200" cy="314" rx="80" ry="15" fill="none" stroke="#e3d6ca" stroke-width="3"/>
+     </g>
+     <g id="buddy"></g>
     </svg>
-    <div class="mini"><span id="minitime">20:00</span><button class="go minidone" id="minidone">Done</button><button id="expand" title="Back to the full window">Expand</button></div>
+    <div class="think" id="think" role="status">
+     <button class="x" id="skip" aria-label="Skip this stretch">&#x2715;</button>
+     <p class="t">Time to stretch!</p>
+     <p class="m" id="thinkMsg"></p>
+     <div class="tm"><div class="bar"><span id="thinkBar"></span></div><span class="secs" id="thinkSecs">0:10</span></div>
+     <i class="d1"></i><i class="d2"></i>
+    </div>
+    <button id="expand" title="Open the dashboard" aria-label="Open the dashboard">&#x2922;</button>
+    <span class="ftime" id="ftime" aria-hidden="true">20:00</span>
    </div>
    <div class="card">
     <div class="bubble" id="bubble" role="status" aria-live="polite">I'll watch your back. Literally.</div>
     <div>
      <div class="time" id="time">20:00</div>
-     <div class="timelbl" id="timelbl">until Buddy checks on you</div>
+     <div class="timelbl" id="timelbl">until the next stretch</div>
     </div>
-    <div class="row normalbtns">
+    <div class="row">
      <button class="primary" id="toggle">Pause</button>
-     <button id="now">Remind me now</button>
+     <button id="now">Stretch now</button>
      <button id="reset">Restart timer</button>
-    </div>
-    <div class="alertbox">
-     <p class="lbl">Fix it, then tell Buddy</p>
-     <div class="row"><button class="go" id="done">I'm sitting tall</button><button id="snooze">Snooze 5 min</button></div>
     </div>
     <div>
      <p class="lbl">Check every</p>
      <div class="row" id="chips"></div>
      <label class="mins" style="margin-top:10px">or <input id="custom" type="number" min="1" max="180" step="1" inputmode="numeric"> minutes</label>
     </div>
-    <div class="toggles">
-     <label class="tog"><input type="checkbox" id="sound"> Play a chime</label>
-     <label class="tog" id="voiceRow" hidden><input type="checkbox" id="voice"> Buddy says it out loud</label>
-     <label class="tog"><input type="checkbox" id="notify"> Desktop notification</label>
-     <p class="note" id="notifyNote" hidden></p>
-    </div>
     <div class="row"><button id="floatBtn" hidden>Float on screen</button><button id="install">Install as app (menu bar timer)</button></div>
+    <p class="note" id="floatHint" hidden>While floating: drag to move, double-click to come back here.</p>
+    <p class="note" id="winNote" hidden></p>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="band cast">
+ <div class="wrap">
+  <h2>The cast</h2>
+  <p class="note">Pick a rigatoni. Every one knows the three stretches plus two moves of their own.</p>
+  <div class="gallery" id="gallery"></div>
+  <div class="sheet">
+   <figure class="stage anim" id="stage" data-motion="arm">
+    <svg viewBox="80 30 240 300" aria-hidden="true"><g id="pv"></g></svg>
+    <figcaption id="stageCap">Arm stretch</figcaption>
+   </figure>
+   <div class="ctrls">
+    <div>
+     <p class="kick">The rigatoni cast</p>
+     <div class="cname"><input id="name" maxlength="24" autocomplete="off" aria-label="Name"><span id="ctitle">the Rigatoni</span></div>
+     <p class="desc" id="cdesc"></p>
+    </div>
+    <div><p class="lbl">Palette</p><div class="swatches" id="colors"></div></div>
+    <div><p class="lbl">Poses</p><div class="poses" id="poses"></div></div>
+    <div><p class="lbl">Faces</p><div class="faces" id="faces"></div></div>
+    <div><p class="lbl">Wearing</p><div class="row" id="accs"></div></div>
+    <div><p class="lbl">Arms and legs</p><div class="swatches" id="limbs"></div></div>
+    <div><p class="lbl">When floating</p><div class="row" id="motions"></div></div>
+    <div class="row"><button id="random">Surprise me</button></div>
    </div>
   </div>
  </div>
@@ -157,9 +323,9 @@ html.floating .mini{display:flex;position:absolute;left:0;right:0;bottom:6px;jus
  <div class="wrap below">
   <div>
    <h2>Today</h2>
-   <p id="tally" style="margin:0">No check-ins yet today.</p>
+   <p id="tally" style="margin:0">No stretches yet today.</p>
    <div class="dots" id="dots"></div>
-   <p class="note">Filled pieces are the times you sat up. Resets each day, kept only in this browser.</p>
+   <p class="note">Filled pieces are the stretches you finished. Resets each day, kept only on this device.</p>
   </div>
   <div>
    <h2>The 10-second fix</h2>
@@ -176,102 +342,358 @@ html.floating .mini{display:flex;position:absolute;left:0;right:0;bottom:6px;jus
 {
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const PRESETS=[15,20,30,45,60];
-const ALERTS=["Sit up straight! Shoulders back, chin in.","Hey, you're curling like a fusilli. Straighten up.","Be a rigatoni, not a macaroni. Back tall!","Feet flat, hips back, spine tall. Grazie.","Shoulders down from your ears. There you go.","Screen check: eyes level, back straight."];
-const IDLE=["I'll watch your back. Literally.","Ridges straight, spine straight.","Working hard? I'm keeping count.","I'm getting a bit floppy over here. You?"];
-let set=Object.assign({mins:20,sound:true,voice:false,notify:false},store.get("buddy-set",{}));
+
+/* ---------- Looks ---------- */
+// [light, mid, dark, hole, face ink, eye shine]
+const COLORS={
+ gold:{label:"Classic",c:["#ffd877","#f3b63a","#c98a1e","#8a5310","#2b1407","#fff"]},
+ wheat:{label:"Whole wheat",c:["#e8c08a","#c9955a","#9a6a35","#5e3d1a","#2b1407","#fff"]},
+ spinach:{label:"Spinach",c:["#b6e08a","#7cbf4e","#4f8a2e","#2e5a18","#1f2a10","#fff"]},
+ tomato:{label:"Tomato",c:["#ffa184","#ec5f42","#b73d25","#6e1d10","#2b0c05","#fff"]},
+ beet:{label:"Beet",c:["#f8b2cf","#e2709f","#b0457a","#6a1f45","#3a0c22","#fff"]},
+ ink:{label:"Squid ink",c:["#7a7a88","#4a4a56","#2a2a32","#111116","#fff6e0","#2a2a32"]}
+};
+const LIMBS={ink:{label:"Black",v:"#1d1410"},brown:{label:"Brown",v:"#8a5310"},white:{label:"White",v:"#ffffff"},red:{label:"Red",v:"#c8321f"}};
+const ACCS={none:"Nothing",chef:"Chef hat",shades:"Sunglasses",bowtie:"Bow tie",beret:"Beret",phones:"Headphones",crown:"Crown"};
+const MOODS={happy:"Smile",grin:"Big grin",wink:"Wink",sleepy:"Sleepy"};
+
+/* ---------- Poses ---------- */
+const STRETCHES=["chin","back","arm"];
+const POSES={
+ chin:{name:"Chin tuck",cue:"Slide your head straight back, like a double chin.",short:"Head straight back."},
+ back:{name:"Back stretch",cue:"Hands behind your head, arch back over your chair.",short:"Hands behind head, arch back."},
+ arm:{name:"Arm stretch",cue:"Lace your fingers and reach both arms up high.",short:"Reach both arms up high."},
+ walk:{name:"Walkaround"},wave:{name:"Wave"},stir:{name:"Stir the pot"},kiss:{name:"Chef's kiss"},
+ guns:{name:"Finger guns"},lean:{name:"Cool lean"},bow:{name:"Take a bow"},jazz:{name:"Jazz hands"},
+ bob:{name:"Head bob"},scratch:{name:"Scratch"},shrug:{name:"Shrug"},paint:{name:"Paint"},
+ royal:{name:"Royal wave"},twirl:{name:"Twirl"}
+};
+const CAST=[
+ {id:"teabing",name:"Teabing",title:"the Rigatoni",desc:"The original. Ridged, upright and quietly on your case about posture.",color:"gold",acc:"none",mood:"happy",limbs:"ink",own:["walk","wave"]},
+ {id:"rigo",name:"Chef Rigo",title:"the Chef",desc:"Whole wheat, flour on his hat, always cooking something.",color:"wheat",acc:"chef",mood:"grin",limbs:"ink",own:["stir","kiss"]},
+ {id:"shades",name:"Shades",title:"the Cool One",desc:"Squid ink, dark glasses, completely unbothered.",color:"ink",acc:"shades",mood:"happy",limbs:"white",own:["guns","lean"]},
+ {id:"dapper",name:"Dapper",title:"the Gentleman",desc:"Tomato red with a bow tie for every occasion.",color:"tomato",acc:"bowtie",mood:"wink",limbs:"ink",own:["bow","jazz"]},
+ {id:"dj",name:"DJ Spinach",title:"the DJ",desc:"Green, loud and always on the beat.",color:"spinach",acc:"phones",mood:"grin",limbs:"ink",own:["bob","scratch"]},
+ {id:"pierre",name:"Pierre",title:"the Artist",desc:"Sleepy, French, painting something abstract.",color:"gold",acc:"beret",mood:"sleepy",limbs:"brown",own:["shrug","paint"]},
+ {id:"queen",name:"Queen Beet",title:"the Royal",desc:"Pink, regal, waves like she means it.",color:"beet",acc:"crown",mood:"happy",limbs:"ink",own:["royal","twirl"]}
+];
+const castOf=id=>CAST.find(c=>c.id===id)||CAST[0];
+const fromCast=c=>({base:c.id,name:c.name,color:c.color,acc:c.acc,mood:c.mood,limbs:c.limbs,motion:"random"});
+let av=Object.assign(fromCast(CAST[0]),store.get("teabing-avatar",{}));
+if(!CAST.some(c=>c.id===av.base))av.base="teabing";
+const posesOf=a=>STRETCHES.concat(castOf(a.base).own);
+if(av.motion!=="random"&&!posesOf(av).includes(av.motion))av.motion="random";
+const NAME=()=>(av.name||"").trim()||"Teabing";
+
+/* ---------- Drawing ---------- */
+function eyesFront(mood,k,s){
+ const open=(x)=>`<circle cx="${x}" cy="188" r="8" fill="${k}"/><circle cx="${x+3}" cy="185" r="2.6" fill="${s}"/>`;
+ const shut=(x)=>`<path d="M${x-8} 188 q8 7 16 0" stroke="${k}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(mood==="sleepy")return shut(184)+shut(216);
+ if(mood==="wink")return `<g class="eyes">${open(184)}</g><path d="M208 190 q8 -8 16 0" stroke="${k}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ return `<g class="eyes">${open(184)}${open(216)}</g>`;
+}
+function mouthFront(mood,k){
+ if(mood==="grin")return `<path d="M186 207 q14 20 28 0 z" fill="${k}" stroke="${k}" stroke-width="3" stroke-linejoin="round"/>`;
+ if(mood==="sleepy")return `<path d="M193 212 q7 6 14 0" stroke="${k}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+ return `<path d="M188 210 q12 12 24 0" stroke="${k}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+}
+function hat(a){
+ if(a==="chef")return `<g stroke="#e0d6cc" stroke-width="2"><circle cx="172" cy="80" r="20" fill="#fff"/><circle cx="228" cy="80" r="20" fill="#fff"/><circle cx="200" cy="66" r="25" fill="#fff"/><rect x="162" y="86" width="76" height="26" rx="5" fill="#fff"/></g>`;
+ if(a==="beret")return `<g fill="#2b2b33"><ellipse cx="192" cy="106" rx="54" ry="17" transform="rotate(-8 192 106)"/><rect x="188" y="82" width="7" height="12" rx="3"/></g>`;
+ if(a==="crown")return `<path d="M166 112 L166 78 L183 96 L200 68 L217 96 L234 78 L234 112 Z" fill="#ffcf3a" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/><circle cx="200" cy="100" r="5" fill="#c8321f"/><circle cx="180" cy="104" r="3.5" fill="#2f7d3a"/><circle cx="220" cy="104" r="3.5" fill="#2f7d3a"/>`;
+ return "";
+}
+function frontWear(a){
+ if(a==="bowtie")return `<g fill="#2b3a8c"><path d="M200 252 L174 238 L174 266 Z"/><path d="M200 252 L226 238 L226 266 Z"/><circle cx="200" cy="252" r="7"/></g>`;
+ if(a==="phones")return `<path d="M148 182 Q148 82 200 82 Q252 82 252 182" fill="none" stroke="#2b2b33" stroke-width="8" stroke-linecap="round"/><rect x="136" y="164" width="20" height="36" rx="9" fill="#e5553a"/><rect x="244" y="164" width="20" height="36" rx="9" fill="#e5553a"/>`;
+ return "";
+}
+const shades=`<g fill="#151515"><rect x="167" y="176" width="31" height="21" rx="8"/><rect x="202" y="176" width="31" height="21" rx="8"/><rect x="196" y="181" width="8" height="4"/></g><path d="M173 182 l8 0 M208 182 l8 0" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>`;
+function buddyMarkup(a,p,main){
+ const c=(COLORS[a.color]||COLORS.gold).c, L=(LIMBS[a.limbs]||LIMBS.ink).v;
+ const limb=`stroke="${L}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+ const ridges=[0,1,2,3,4,5].map(i=>`<line x1="${172+i*12}" y1="136" x2="${172+i*12}" y2="282"/>`).join("");
+ const sideRidges=[186,196,206].map(x=>`<line x1="${x}" y1="134" x2="${x}" y2="282"/>`).join("");
+ const id=s=>main?` id="${s}"`:"";
+ const H=hat(a.acc);
+ return `<defs><linearGradient id="${p}pa" x1="0" x2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><linearGradient id="${p}ho" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c[3]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs>
+<g class="hop">
+ <ellipse class="floorshadow" cx="200" cy="312" rx="46" ry="7" fill="rgba(0,0,0,.14)"/>
+ <g class="front">
+  <path d="M182 286 L178 310" ${limb}/><path d="M218 286 L222 310" ${limb}/>
+  <ellipse cx="174" cy="311" rx="11" ry="5" fill="${L}"/><ellipse cx="226" cy="311" rx="11" ry="5" fill="${L}"/>
+  <g class="sway">
+   <rect x="150" y="120" width="100" height="170" rx="14" fill="url(#${p}pa)"/>
+   <ellipse cx="200" cy="290" rx="50" ry="12" fill="${c[2]}"/>
+   <g stroke="rgba(0,0,0,.16)" stroke-width="3">${ridges}</g>
+   <rect x="158" y="128" width="9" height="150" rx="4" fill="rgba(255,255,255,.32)"/>
+   <ellipse cx="200" cy="120" rx="50" ry="14" fill="${c[0]}"/>
+   <ellipse cx="200" cy="121" rx="40" ry="9" fill="url(#${p}ho)"/>
+   <g class="face">
+    ${a.mood==="sleepy"?"":`<path d="M178 172 q6 -5 12 0 M210 172 q6 -5 12 0" stroke="${c[4]}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+    ${eyesFront(a.mood,c[4],c[5])}${mouthFront(a.mood,c[4])}
+    <ellipse cx="170" cy="208" rx="9" ry="5" fill="#ef7a5a" opacity=".5"/><ellipse cx="230" cy="208" rx="9" ry="5" fill="#ef7a5a" opacity=".5"/>
+    ${a.acc==="shades"?shades:""}
+   </g>
+   <path${id("armL")} class="al" d="M154 206 L132 228 L124 252" ${limb}/>
+   <path${id("armR")} class="ar" d="M246 206 L268 228 L276 252" ${limb}/>
+   ${frontWear(a.acc)}${H}
+  </g>
+ </g>
+ <g class="side">
+  <path class="sl1" d="M194 284 L194 309" ${limb}/><path class="sl2" d="M206 284 L206 309" ${limb}/>
+  <ellipse cx="202" cy="311" rx="10" ry="5" fill="${L}"/><ellipse cx="214" cy="311" rx="10" ry="5" fill="${L}"/>
+  <g class="sbody">
+   <g class="mlines" stroke="${c[2]}" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M164 168 h-16 M160 200 h-22 M164 232 h-16"/></g>
+   <rect x="175" y="120" width="50" height="170" rx="12" fill="url(#${p}pa)"/>
+   <ellipse cx="200" cy="290" rx="25" ry="7" fill="${c[2]}"/>
+   <g stroke="rgba(0,0,0,.16)" stroke-width="3">${sideRidges}</g>
+   <rect x="179" y="128" width="6" height="150" rx="3" fill="rgba(255,255,255,.3)"/>
+   <ellipse cx="200" cy="120" rx="25" ry="8" fill="${c[0]}"/>
+   <ellipse cx="200" cy="121" rx="18" ry="4.5" fill="url(#${p}ho)"/>
+   <g class="sface">
+    <path d="M208 172 q6 -5 11 0" stroke="${c[4]}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g class="seye"><circle cx="215" cy="187" r="7" fill="${c[4]}"/><circle cx="217.5" cy="184.5" r="2.2" fill="${c[5]}"/></g>
+    <path d="M211 209 q6 7 12 0" stroke="${c[4]}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="212" cy="204" rx="6" ry="4" fill="#ef7a5a" opacity=".5"/>
+   </g>
+   <path class="sarm" d="M198 206 L202 232 L210 254" ${limb}/>
+   <g class="cue" stroke="#c8321f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M252 190 H236 M242 184 L236 190 L242 196"/></g>
+   ${H?`<g transform="translate(200 0) scale(.62 1) translate(-200 0)">${H}</g>`:""}
+  </g>
+ </g>
+</g>`;
+}
+function faceMarkup(a,mood,p){
+ // just the head, for the Faces row
+ return buddyMarkup(Object.assign({},a,{mood,acc:a.acc==="shades"?"none":a.acc}),p,false);
+}
+
+/* ---------- Cast UI ---------- */
+let pvPose=null; // a pose picked on the sheet; null follows the floating choice
+function swatchRow(el,map,key){
+ el.innerHTML="";
+ for(const [k,v] of Object.entries(map)){
+  const b=document.createElement("button");b.className="sw";b.title=v.label;b.setAttribute("aria-label",v.label);b.setAttribute("aria-pressed",av[key]===k);
+  b.style.background=key==="color"?`linear-gradient(90deg,${v.c[0]},${v.c[1]} 55%,${v.c[2]})`:v.v;
+  b.onclick=()=>{av[key]=k;applyAvatar()};el.appendChild(b);
+ }
+}
+function chipRow(el,entries,cur,onPick){
+ el.innerHTML="";
+ for(const [k,label] of entries){
+  const b=document.createElement("button");b.className="chip";b.textContent=label;b.setAttribute("aria-pressed",cur===k);
+  b.onclick=()=>onPick(k);el.appendChild(b);
+ }
+}
+function renderCast(){
+ const g=$("gallery");g.innerHTML="";
+ CAST.forEach((c,i)=>{
+  const b=document.createElement("button");b.className="av";b.setAttribute("aria-pressed",av.base===c.id);
+  b.innerHTML=`<svg class="anim" data-motion="${c.own[0]}" viewBox="80 30 240 300" aria-hidden="true">${buddyMarkup(c,"g"+i,false)}</svg><b></b><small></small>`;
+  b.querySelector("b").textContent=c.name;b.querySelector("small").textContent=c.title;
+  b.onclick=()=>{av=fromCast(c);pvPose=null;applyAvatar()};
+  g.appendChild(b);
+ });
+ const c=castOf(av.base);
+ if(document.activeElement!==$("name"))$("name").value=av.name;
+ $("ctitle").textContent=c.title;$("cdesc").textContent=c.desc;
+ swatchRow($("colors"),COLORS,"color");
+ swatchRow($("limbs"),LIMBS,"limbs");
+ const P=$("poses");P.innerHTML="";
+ posesOf(av).forEach((k,i)=>{
+  const b=document.createElement("button");b.className="pose";b.setAttribute("aria-pressed",stagePose()===k);
+  b.innerHTML=`<svg class="anim" data-motion="${k}" viewBox="80 30 240 300" aria-hidden="true">${buddyMarkup(av,"p"+i,false)}</svg><span></span><small></small>`;
+  b.querySelector("span").textContent=POSES[k].name;b.querySelector("small").textContent=STRETCHES.includes(k)?"stretch":"own move";
+  b.onclick=()=>{pvPose=k;renderCast()};
+  P.appendChild(b);
+ });
+ const F=$("faces");F.innerHTML="";
+ Object.entries(MOODS).forEach(([k,label],i)=>{
+  const b=document.createElement("button");b.className="fc";b.setAttribute("aria-pressed",av.mood===k);
+  b.innerHTML=`<svg class="anim" data-motion="arm" viewBox="140 138 120 120" aria-hidden="true">${faceMarkup(av,k,"f"+i)}</svg><span></span>`;
+  b.querySelector("span").textContent=label;
+  b.onclick=()=>{av.mood=k;applyAvatar()};
+  F.appendChild(b);
+ });
+ chipRow($("accs"),Object.entries(ACCS),av.acc,k=>{av.acc=k;applyAvatar()});
+ chipRow($("motions"),[["random","Mix them up"]].concat(posesOf(av).map(k=>[k,POSES[k].name])),av.motion,k=>{av.motion=k;pvPose=null;applyAvatar()});
+ $("pv").innerHTML=buddyMarkup(av,"s",false);
+ $("stage").dataset.motion=stagePose();$("stageCap").textContent=POSES[stagePose()].name;
+}
+function applyAvatar(){
+ store.set("teabing-avatar",av);
+ $("buddy").innerHTML=buddyMarkup(av,"m",true);
+ document.querySelectorAll(".nm").forEach(n=>n.textContent=NAME());
+ renderCast();lastTray="";render();
+ if(desk?.app)desk.app.dock.setIcon(dockIcon()).catch(()=>{});
+}
+$("name").oninput=e=>{av.name=e.target.value;store.set("teabing-avatar",av);document.querySelectorAll(".nm").forEach(n=>n.textContent=NAME());lastTray="";render()};
+$("random").onclick=()=>{const r=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};Object.assign(av,{color:r(COLORS),acc:r(ACCS),mood:r(MOODS),limbs:r(LIMBS)});applyAvatar()};
+
+/* ---------- Idle pose: random whenever "Mix them up" is on ---------- */
+let idleK="arm",nextSwap=Date.now()+12000;
+function swapIdle(){const o=posesOf(av).filter(k=>k!==idleK);idleK=o[Math.floor(Math.random()*o.length)];nextSwap=Date.now()+10000+Math.random()*14000}
+swapIdle();
+const idleMotion=()=>av.motion==="random"?idleK:av.motion;
+const stagePose=()=>pvPose||idleMotion();
+
+/* ---------- Timer + 15 second stretch ---------- */
+const STRETCH_MS=10000; // the message and stretch last 10 seconds
+const MINS=[15,20,30,45,60];
+const IDLE=["I'll watch your back. Literally.","Ridges straight, spine straight.","Working hard? I'm keeping count.","Shoulders down, I can see them creeping up."];
+let set=Object.assign({mins:20},store.get("buddy-set",{}));
 const today=new Date().toDateString();
 let stats=store.get("buddy-stats",null);
-if(!stats||stats.d!==today)stats={d:today,checks:0,tall:0};
+if(!stats||stats.d!==today)stats={d:today,checks:0,tall:0,stretches:0};
 let state="running",span=set.mins*60000,endAt=Date.now()+span,left=span;
-let tts=null,desk=null,ac=null,flash=null,lastTray="";
+let sess=null,desk=null,lastTray="";
+// The timer is saved, so closing the window, reopening the app or switching
+// between floating and the dashboard (which reloads the page) carries on where it was.
+const persist=()=>store.set("teabing-timer",{state,span,endAt,left,sess});
+let resumeSess=null,catchUp=false;
+(()=>{
+ const T=store.get("teabing-timer",null),now=Date.now();
+ if(!T||!(T.span>0))return;
+ span=T.span;
+ if(T.sess&&T.sess.endAt>now){resumeSess=T.sess;endAt=T.endAt;left=T.left;return}
+ const fresh=()=>{span=set.mins*60000;left=span;endAt=now+span};
+ if(T.sess){fresh();if(T.sess.paused)state="paused";return} // a stretch ended while closed
+ if(T.state==="paused"&&T.left>0){state="paused";left=T.left;endAt=now+left;return}
+ if(T.endAt>now){endAt=T.endAt;left=endAt-now;return}
+ fresh(); // it ran out while closed: start the countdown over by itself
+})();
 const C=2*Math.PI*176;
 const ring=$("ring");ring.setAttribute("stroke-dasharray",C.toFixed(1));
-$("ridges").innerHTML=[0,1,2,3,4,5].map(i=>{const x=172+i*12;return `<line x1="${x}" y1="136" x2="${x}" y2="282"/>`}).join("");
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const say=t=>{$("bubble").textContent=t};
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const save=()=>{store.set("buddy-set",set);store.set("buddy-stats",stats)};
+const isFloat=()=>document.documentElement.classList.contains("floating");
+function setMotion(){
+ const m=sess?sess.k:idleMotion();
+ if($("app").dataset.motion!==m)$("app").dataset.motion=m;
+ if(!pvPose&&$("stage").dataset.motion!==m&&!sess){$("stage").dataset.motion=m;$("stageCap").textContent=POSES[m].name}
+ $("app").classList.toggle("stretching",!!sess);
+}
+function startStretch(k,until){
+ k=STRETCHES.includes(k)?k:pick(STRETCHES);
+ const ms=until?Math.max(0,until-Date.now()):STRETCH_MS;
+ const wasPaused=until?!!(resumeSess&&resumeSess.paused):state==="paused";
+ sess={k,endAt:Date.now()+ms,paused:wasPaused};if(!until){stats.checks++;save()}persist();
+ const msg=$("thinkMsg");msg.textContent="";const b=document.createElement("b");b.textContent=POSES[k].name+".";msg.append(b," "+POSES[k].short);
+ const bar=$("thinkBar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation=`drain ${STRETCH_MS}ms linear forwards`;bar.style.animationDelay=`-${STRETCH_MS-ms}ms`;
+ say(`${POSES[k].name}: ${POSES[k].cue}`);
+ if(desk&&floatMode)desk.window.show().then(()=>sizeFloat(true)).catch(()=>sizeFloat(true));
+ lastTray="";render();
+}
+function endStretch(done){
+ if(!sess)return;
+ const wasPaused=sess.paused;sess=null;
+ if(done){stats.stretches=(stats.stretches||0)+1;stats.tall++;save();say("Lovely. Your neck says grazie.")}
+ else say("Skipped. Next one's coming.");
+ tallyRender();
+ // The countdown starts over by itself, unless it was paused: then it stays paused.
+ if(wasPaused){span=set.mins*60000;left=span;endAt=Date.now()+left;state="paused";persist();render()}
+ else restart();
+}
 function chips(){
- $("chips").innerHTML=PRESETS.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===set.mins}">${m} min</button>`).join("");
- $("custom").value=PRESETS.includes(set.mins)?"":set.mins;
+ $("chips").innerHTML=MINS.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===set.mins}">${m} min</button>`).join("");
+ $("custom").value=MINS.includes(set.mins)?"":set.mins;
 }
 function tallyRender(){
- const n=stats.checks,t=stats.tall,slots=Math.max(8,n);
- $("dots").innerHTML=Array.from({length:slots},(_,i)=>`<span class="dot ${i<t?"tall":i<n?"":"empty"}"></span>`).join("");
- $("tally").textContent=n?`${n} check-in${n>1?"s":""} today, and you sat up ${t} time${t===1?"":"s"}.`:"No check-ins yet today.";
+ const n=stats.stretches||0,slots=Math.max(8,n);
+ $("dots").innerHTML=Array.from({length:slots},(_,i)=>`<span class="dot ${i<n?"tall":"empty"}"></span>`).join("");
+ $("tally").textContent=n?`${n} stretch${n>1?"es":""} done today.`:"No stretches yet today.";
 }
 function render(){
- if(state==="running")left=Math.max(0,endAt-Date.now());
- const frac=state==="alert"?0:left/span;
+ if(state==="running"&&!sess)left=Math.max(0,endAt-Date.now());
+ const frac=sess?0:left/span;
  ring.setAttribute("stroke-dashoffset",(C*(1-frac)).toFixed(1));
- const p=state==="alert"?0:1-frac;
+ const p=sess||isFloat()?0:1-frac;
  $("buddy").setAttribute("transform",`rotate(${(p*15).toFixed(2)} 200 312) translate(0 ${(p*8).toFixed(2)})`);
- $("armL").setAttribute("d",state==="alert"?"M152 200 Q128 170 120 140":`M152 210 Q128 226 ${122+p*6} ${248+p*14}`);
- $("armR").setAttribute("d",state==="alert"?"M248 200 Q272 170 280 140":`M248 210 Q272 226 ${278-p*6} ${248+p*14}`);
- $("time").textContent=$("minitime").textContent=state==="alert"?"0:00":fmt(left);
- $("timelbl").textContent=state==="alert"?"Posture check!":state==="paused"?"Paused":"until Buddy checks on you";
+ const aL=$("armL"),aR=$("armR");
+ if(aL)aL.setAttribute("d",`M154 206 L${(132+p*4).toFixed(1)} ${(228+p*8).toFixed(1)} L${(124+p*6).toFixed(1)} ${(252+p*14).toFixed(1)}`);
+ if(aR)aR.setAttribute("d",`M246 206 L${(268-p*4).toFixed(1)} ${(228+p*8).toFixed(1)} L${(276-p*6).toFixed(1)} ${(252+p*14).toFixed(1)}`);
+ $("time").textContent=sess?fmt(sess.endAt-Date.now()):fmt(left);
+ $("ftime").textContent=fmt(left);$("ftime").classList.toggle("paused",state==="paused");
+ $("thinkSecs").textContent=sess?fmt(sess.endAt-Date.now()):"0:10";
+ $("timelbl").textContent=sess?`stretching with ${NAME()}`:state==="paused"?"Paused":"until the next stretch";
  $("toggle").textContent=state==="paused"?"Resume":"Pause";
- $("app").classList.toggle("alerting",state==="alert");
+ // Teabing in the dashboard does the stretch too
+ $("app").classList.toggle("anim",isFloat()||!!sess);
+ setMotion();
+ if(!sess)sizeFloat(false);
  tray();
 }
-function restart(ms){span=ms||set.mins*60000;endAt=Date.now()+span;left=span;state="running";stopFlash();render()}
-function stopFlash(){if(flash){clearInterval(flash);flash=null}document.title="Posture Buddy";if(desk?.app)desk.app.dock.setBadge("").catch(()=>{})}
-function fire(){
- state="alert";stats.checks++;save();tallyRender();
- const line=pick(ALERTS);say(line);chime();
- if(set.voice&&tts)tts.speak(line,{voice:"rounded"}).catch(()=>{});
- notify(line);
- if(desk&&floatMode)desk.window.show().catch(()=>{});
- let on=false;stopFlash();flash=setInterval(()=>{on=!on;document.title=on?"Sit up straight!":"Posture Buddy"},1000);
- if(desk?.app)desk.app.dock.setBadge("!").catch(()=>{});
- render();
-}
-function chime(){
- if(!set.sound)return;
- try{
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-  [[659,0],[880,.18],[1047,.36]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.55)});
- }catch(e){}
-}
-function notify(text){
- if(desk?.notification){desk.notification.show({body:"Buddy: "+text}).catch(()=>{});return}
- if(!set.notify||!("Notification" in window))return;
- try{if(Notification.permission==="granted")new Notification("Buddy",{body:text})}catch(e){}
-}
+function restart(ms){span=ms||set.mins*60000;endAt=Date.now()+span;left=span;state="running";persist();render()}
 async function tray(){
  if(!desk?.tray||!desk.trayOK)return;
- const title=state==="alert"?"Sit up!":state==="paused"?"Paused":Math.ceil(left/60000)+"m";
- if(title===lastTray)return;lastTray=title;
- desk.tray.set({icon:trayIcon(),title,toolTip:"Buddy posture timer",menu:[
+ const title=sess?"Stretch":state==="paused"?"Paused":Math.ceil(left/60000)+"m";
+ const key=title+"|"+floatMode+"|"+NAME();
+ if(key===lastTray)return;lastTray=key;
+ desk.tray.set({icon:trayIcon(),title,toolTip:NAME()+" posture timer",menu:[
   {label:state==="paused"?"Resume":"Pause",click:()=>$("toggle").click()},
-  {label:"Remind me now",click:fire},
-  {label:"I'm sitting tall",enabled:state==="alert",click:()=>$("done").click()},
-  {type:"separator"},{label:"Show Buddy",click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{});
+  sess?{label:"Skip this stretch",click:()=>endStretch(false)}:{label:"Stretch now",click:()=>startStretch()},
+  {type:"separator"},
+  floatMode?{label:"Open dashboard",click:()=>switchMode(false)}:{label:"Float on screen",click:()=>switchMode(true)},
+  {label:"Show "+NAME(),click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{});
 }
 function trayIcon(){const c=document.createElement("canvas");c.width=c.height=36;const x=c.getContext("2d");x.fillStyle="#000";x.beginPath();x.roundRect(10,4,16,28,4);x.fill();x.globalCompositeOperation="destination-out";x.beginPath();x.ellipse(18,7,5,2.2,0,0,7);x.fill();[14,18,22].forEach(v=>x.fillRect(v,11,1.4,18));return c.toDataURL("image/png")}
 function dockIcon(){
  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+ const k=(COLORS[av.color]||COLORS.gold).c;
  x.fillStyle="#c8321f";x.beginPath();x.roundRect(0,0,256,256,56);x.fill();
- const g=x.createLinearGradient(78,0,178,0);g.addColorStop(0,"#ffd877");g.addColorStop(.55,"#f3b63a");g.addColorStop(1,"#c98a1e");
+ const g=x.createLinearGradient(78,0,178,0);g.addColorStop(0,k[0]);g.addColorStop(.55,k[1]);g.addColorStop(1,k[2]);
  x.fillStyle=g;x.beginPath();x.roundRect(78,52,100,160,16);x.fill();
- x.strokeStyle="rgba(120,70,10,.3)";x.lineWidth=4;for(let i=0;i<6;i++){x.beginPath();x.moveTo(98+i*12,70);x.lineTo(98+i*12,204);x.stroke()}
- x.fillStyle="#ffd877";x.beginPath();x.ellipse(128,54,50,14,0,0,7);x.fill();x.fillStyle="#8a5310";x.beginPath();x.ellipse(128,55,40,9,0,0,7);x.fill();
- x.fillStyle="#2b1407";[112,144].forEach(v=>{x.beginPath();x.arc(v,118,9,0,7);x.fill()});
- x.strokeStyle="#2b1407";x.lineWidth=5;x.lineCap="round";x.beginPath();x.arc(128,138,13,.2*Math.PI,.8*Math.PI);x.stroke();
+ x.strokeStyle="rgba(0,0,0,.16)";x.lineWidth=4;for(let i=0;i<6;i++){x.beginPath();x.moveTo(98+i*12,70);x.lineTo(98+i*12,204);x.stroke()}
+ x.fillStyle=k[0];x.beginPath();x.ellipse(128,54,50,14,0,0,7);x.fill();x.fillStyle=k[3];x.beginPath();x.ellipse(128,55,40,9,0,0,7);x.fill();
+ x.fillStyle=k[4];[112,144].forEach(v=>{x.beginPath();x.arc(v,118,9,0,7);x.fill()});
+ x.strokeStyle=k[4];x.lineWidth=5;x.lineCap="round";x.beginPath();x.arc(128,138,13,.2*Math.PI,.8*Math.PI);x.stroke();
  return c.toDataURL("image/png");
 }
-$("toggle").onclick=()=>{if(state==="running"){left=Math.max(0,endAt-Date.now());state="paused";say("Taking a break. Stretch your legs while you're up.")}else if(state==="paused"){endAt=Date.now()+left;state="running";say(pick(IDLE))}render()};
-$("now").onclick=fire;
-$("minidone").onclick=()=>$("done").click();
-const FLOAT={frame:false,transparent:true,alwaysOnTop:true,hasShadow:false,resizable:false,dragHeight:0,width:230,height:300};
+$("toggle").onclick=()=>{if(sess)return;if(state==="running"){left=Math.max(0,endAt-Date.now());state="paused";say("Taking a break. Stretch your legs while you're up.")}else{endAt=Date.now()+left;state="running";say(pick(IDLE))}persist();render()};
+window.addEventListener("pagehide",()=>{if(state==="running"&&!sess)left=Math.max(0,endAt-Date.now());persist()});
+$("now").onclick=()=>startStretch();
+$("skip").onclick=()=>endStretch(false);
+$("skip").addEventListener("dblclick",e=>e.stopPropagation());
+$("reset").onclick=()=>{if(sess)sess=null;restart();say(`Fresh start. Next stretch in ${set.mins} minutes.`)};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;set.mins=+b.dataset.m;save();chips();if(!sess)restart();say(`Got it, every ${set.mins} minutes.`)};
+$("custom").onchange=e=>{const m=Math.round(+e.target.value);if(m>=1&&m<=180){set.mins=m;save();chips();if(!sess)restart();say(`Got it, every ${m} minutes.`)}};
+
+/* ---------- Window modes ---------- */
+const FW=85,FH=98,AW=132,AH=176;
+let floatMode=store.get("buddy-float",false),bigFloat=false;
+const winNote=t=>{const n=$("winNote");n.textContent=t;n.hidden=false};
+// While a stretch is up, the floating window grows left and up (bottom-right corner stays put) to fit the bubble.
+function sizeFloat(big){
+ if(!desk||!floatMode||!isFloat()||big===bigFloat)return;
+ bigFloat=big;
+ desk.window.place({pin:"bottom_right",width:big?AW:FW,height:big?AH:FH}).catch(()=>{bigFloat=!big});
+}
+function setFloatView(on){
+ document.documentElement.classList.toggle("floating",on);
+ $("scene").setAttribute("viewBox",on?"80 30 240 300":"0 0 400 400");
+ render();
+}
+function pinCorner(){
+ const pos=store.get("teabing-pos",null);bigFloat=false;
+ if(pos&&Number.isFinite(pos.r)&&Number.isFinite(pos.b))desk.window.setBounds({x:pos.r-FW,y:pos.b-FH,width:FW,height:FH}).catch(()=>desk.window.place({anchor:"bottom_right",margin:24,width:FW,height:FH}).catch(()=>{}));
+ else desk.window.place({anchor:"bottom_right",margin:24,width:FW,height:FH}).catch(()=>{});
+ desk.window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true}).catch(()=>{});
+ if(sess)setTimeout(()=>sizeFloat(true),300);
+}
+const FLOAT={frame:false,transparent:true,alwaysOnTop:true,hasShadow:false,resizable:false,dragHeight:0,width:FW,height:FH};
 const NORMAL={width:980,height:780};
-let floatMode=store.get("buddy-float",false);
-const winNote=t=>{const n=$("notifyNote");n.textContent=t;n.hidden=false};
 async function switchMode(f){
- floatMode=f;store.set("buddy-float",f);
- try{const r=await desk.window.setOptions(f?FLOAT:NORMAL);if(r.applied==="next_open")winNote("Quit Posture Buddy and open it again to switch.")}
- catch(e){floatMode=false;store.set("buddy-float",false);document.documentElement.classList.remove("floating");winNote("Floating needs the overlay permission. Allow it in the app's Permissions and try again.")}
+ floatMode=f;store.set("buddy-float",f);lastTray="";
+ try{
+  const r=await desk.window.setOptions(f?FLOAT:NORMAL);
+  if(r.applied==="next_open"){winNote("Quit Teabing and open it again to switch.");return}
+  setFloatView(f);
+  if(f)pinCorner();else desk.window.show().catch(()=>{});
+ }catch(e){floatMode=false;store.set("buddy-float",false);setFloatView(false);winNote("Floating needs the overlay permission. Allow it in the app's Permissions and try again.")}
 }
 async function applyWin(){
  const want=floatMode?FLOAT:NORMAL;
@@ -283,43 +705,53 @@ async function applyWin(){
    return;
   }
   try{sessionStorage.removeItem("buddy-win")}catch(e){}
-  if(floatMode){desk.window.place({anchor:"bottom_right",margin:24,width:230,height:300}).catch(()=>{});desk.window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true}).catch(()=>{})}
- }catch(e){if(floatMode){floatMode=false;store.set("buddy-float",false);document.documentElement.classList.remove("floating")}}
+  if(floatMode)pinCorner();
+ }catch(e){if(floatMode){floatMode=false;store.set("buddy-float",false);setFloatView(false)}}
 }
+// Drag the floating rigatoni by hand, so a double-click can still reach the page.
+const fig=document.querySelector(".fig");
+let drag=null;
+fig.addEventListener("pointerdown",async e=>{
+ if(!isFloat()||!desk||e.button!==0||e.target.closest("button"))return;
+ try{fig.setPointerCapture(e.pointerId)}catch(_){}
+ const d={sx:e.screenX,sy:e.screenY,b:null,moved:false,raf:0};drag=d;
+ try{d.b=await desk.window.getBounds()}catch(_){if(drag===d)drag=null}
+});
+fig.addEventListener("pointermove",e=>{
+ const d=drag;if(!d||!d.b)return;
+ const dx=e.screenX-d.sx,dy=e.screenY-d.sy;
+ if(!d.moved&&Math.hypot(dx,dy)<4)return;
+ d.moved=true;d.nx=Math.round(d.b.x+dx);d.ny=Math.round(d.b.y+dy);
+ if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;desk.window.setBounds({x:d.nx,y:d.ny}).catch(()=>{})});
+});
+const endDrag=()=>{const d=drag;drag=null;if(d?.moved)store.set("teabing-pos",{r:d.nx+d.b.width,b:d.ny+d.b.height})};
+fig.addEventListener("pointerup",endDrag);fig.addEventListener("pointercancel",endDrag);
+fig.addEventListener("dblclick",e=>{if(isFloat()&&desk&&!e.target.closest("button"))switchMode(false)});
 $("floatBtn").onclick=()=>switchMode(true);
 $("expand").onclick=()=>switchMode(false);
-$("reset").onclick=()=>{restart();say(`Fresh start. Next check in ${set.mins} minutes.`)};
-$("done").onclick=()=>{stats.tall++;save();tallyRender();restart();say(`Bellissimo. See you in ${set.mins} minutes.`)};
-$("snooze").onclick=()=>{restart(5*60000);say("Five minutes. I'm counting.")};
-$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;set.mins=+b.dataset.m;save();chips();restart();say(`Got it, every ${set.mins} minutes.`)};
-$("custom").onchange=e=>{const m=Math.round(+e.target.value);if(m>=1&&m<=180){set.mins=m;save();chips();restart();say(`Got it, every ${m} minutes.`)}};
-$("sound").checked=set.sound;$("sound").onchange=e=>{set.sound=e.target.checked;save();if(set.sound)chime()};
-$("voice").checked=set.voice;$("voice").onchange=e=>{set.voice=e.target.checked;save();if(set.voice&&tts)tts.speak("Ciao! I'll tell you when to sit up.",{voice:"rounded"}).catch(()=>{})};
-$("notify").checked=set.notify;
-$("notify").onchange=async e=>{
- set.notify=e.target.checked;save();const note=$("notifyNote");note.hidden=true;
- if(!set.notify)return;
- if(desk?.permissions){const r=await desk.permissions.request(["notifications"]).catch(()=>null);if(r?.notifications!=="granted"){note.textContent="Notifications are off for this app. Turn them on in the app's Permissions.";note.hidden=false}return}
- let ok=false;try{ok=("Notification" in window)&&(await Notification.requestPermission())==="granted"}catch(err){}
- if(!ok){note.textContent="This browser view can't show notifications. Install Buddy as an app for desktop alerts and a menu bar timer.";note.hidden=false}
-};
-document.addEventListener("pointerdown",()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+
 document.addEventListener("visibilitychange",render);
-chips();tallyRender();render();
-setInterval(()=>{if(state==="running"){render();if(left<=0)fire()}},500);
+chips();tallyRender();applyAvatar();
+if(resumeSess)startStretch(resumeSess.k,resumeSess.endAt);else if(catchUp)startStretch();else persist();
+setInterval(()=>{
+ if(Date.now()>=nextSwap){swapIdle();if(!pvPose)renderStageOnly()}
+ if(sess&&Date.now()>=sess.endAt){endStretch(true);return}
+ if(sess){render();return}
+ if(state==="running"){render();if(left<=0)startStretch()}
+},250);
+function renderStageOnly(){$("stage").dataset.motion=stagePose();$("stageCap").textContent=POSES[stagePose()].name;document.querySelectorAll("#poses .pose").forEach((b,i)=>b.setAttribute("aria-pressed",posesOf(av)[i]===stagePose()))}
 (async()=>{
  if(!window.claude?.use)return;
- try{tts=await claude.use("tts");if(tts)$("voiceRow").hidden=false}catch(e){}
  try{
   const d=await claude.use("desktop");
-  if(d?.notification){
+  if(d?.window&&d?.app){
    desk=d;d.app.dock.setIcon(dockIcon()).catch(()=>{});
-   $("floatBtn").hidden=false;
-   if(floatMode)document.documentElement.classList.add("floating");
+   $("floatBtn").hidden=false;$("floatHint").hidden=false;
+   if(floatMode)setFloatView(true);
    applyWin();
    const st=await d.permissions.state().catch(()=>({}));
    if(st["menu-bar"]==="granted"){desk.trayOK=true;tray()}
-   else if(st["menu-bar"]==="prompt"){const b=$("install");b.textContent="Show timer in menu bar";b.style.display="inline-flex";b.onclick=async()=>{const r=await d.permissions.request(["menu-bar","notifications"]).catch(()=>null);if(r?.["menu-bar"]==="granted"){desk.trayOK=true;lastTray="";tray();b.style.display="none"}}}
+   else if(st["menu-bar"]==="prompt"){const b=$("install");b.textContent="Show timer in menu bar";b.style.display="inline-flex";b.onclick=async()=>{const r=await d.permissions.request(["menu-bar"]).catch(()=>null);if(r?.["menu-bar"]==="granted"){desk.trayOK=true;lastTray="";tray();b.style.display="none"}}}
   }else if(d?.install&&(await d.install.state())==="available"){
    const b=$("install");b.style.display="inline-flex";b.onclick=()=>d.install.request().catch(()=>{});
   }
